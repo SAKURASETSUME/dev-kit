@@ -1,0 +1,68 @@
+# 构建产物
+target/
+build/
+dist/
+node_modules/
+*.class
+*.jar
+*.war
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 系统文件
+.DS_Store
+Thumbs.db
+nohup.out
+
+# 日志
+*.log
+logs/
+
+# 环境配置
+.env
+*.env.local
+
+# Git worktrees
+.worktrees/
+
+# 临时文件
+*.tmp
+*.bak
+*.swp
+*~
+
+# Agent/Playwright 生成
+.agents/*
+!.agents/skills/
+.playwright-mcp/
+
+# 原型（设计产物，非生产代码）
+docs/prototypes/
+
+# 测试覆盖
+coverage/
+
+# 测试报告
+docs/test-reports/
+
+# Monorepo 构建缓存
+.turbo
+
+# TanStack
+.tanstack
+
+# 根目录临时文件（截图、分析报告等）
+/*.jpg
+/*.png
+/*.webp
+/cortex-brand-snapshot.md
+/skills-lock.json
+/test-upload.txt
+/prototype-*.md
+/role-page-snapshot.*

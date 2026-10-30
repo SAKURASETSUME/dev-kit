@@ -1,0 +1,9 @@
+# CodeGraph data files
+*.db
+*.db-wal
+*.db-shm
+cache/
+*.log
+.dirty
+daemon.sock
+daemon.pid

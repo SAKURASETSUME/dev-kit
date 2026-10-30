@@ -1,0 +1,12 @@
+# Optional project-scoped MCP configuration for a trusted Codex repository.
+# Review executable commands before merging these entries into .codex/config.toml.
+
+[mcp_servers.codegraph]
+command = "codegraph"
+args = ["serve", "--mcp"]
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["@playwright/mcp@latest"]
+
+# Verify in the Codex composer/TUI with /mcp, or run: codex mcp list

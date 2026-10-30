@@ -1,0 +1,1 @@
+- [coo-no-code](coo-no-code.md) — COO-Agent 禁止直接写任何代码——只调度不执行

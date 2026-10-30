@@ -1,0 +1,3 @@
+name: Harness COO 编排模式
+description: Harness AI Studio COO 编排 Agent：L1/L2/L3 风险分级、Grilling 追问、Spec 驱动、subagent 调度、四道门禁验收。COO 不写代码，只调度。
+order: 10

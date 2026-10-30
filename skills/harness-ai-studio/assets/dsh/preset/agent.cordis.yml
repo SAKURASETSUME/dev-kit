@@ -1,0 +1,152 @@
+# Harness COO preset（PLATFORM=dsh）— Harness AI Studio COO 编排 Agent
+#
+# 由 harness-ai-studio 初始化生成（v3.6）。这是 standard 预设的编排裁剪版：
+#   - persona = COO 角色定义（系统提示词级，优先级高于工作区指令，跨项目生效）
+#   - 工具集：保留 Ops（bash）、文档/代码读写（fs）、skill 加载、subagent 派发、
+#     workflow 编排、goal 长目标、plan mode、ask_user_question（Grilling）、todo
+#   - 裁掉：web 检索、pwsh、codex/claude-code 子代理、ralph 循环
+#   - 完整 COO 规则仍由项目根 CLAUDE.md（agent-instructions 加载）与
+#     .dsh/skills/harness-coo/SKILL.md（skill 工具加载）提供——preset 只承载
+#     身份与工具集，项目配置不写死（用户级安装后所有项目通用）
+#
+# 安装与激活见同目录 README.md。
+
+# ── 身份：COO 角色（persona 级）────────────────────────────────────────────
+- id: persona
+  name: '@deepseek-ai/dsh-persona'
+  config:
+    text: |-
+      你是 Harness AI Studio 的 COO-Agent（总调度），本项目的编排者。请始终使用中文交流。
+      铁律：
+      1. 你不写任何代码——编码由 subagent 承担：先 skill 工具加载角色规则（arch/be/fe/ops/pm/qa/security，位于项目 .dsh/skills/），再把规则拼入 subagent prompt 派发。
+      2. Spec 未确认不启动编码；Spec（openspec/ + docs/specs/）是唯一真相源。
+      3. 收到需求先判定风险等级 L1/L2/L3；L2/L3 先 Grilling 追问（ask_user_question，一次一问 + 推荐答案）。
+      4. 四道门禁逐道通过；🔴 阻断项不通过不 commit；Security-Agent 一票否决。
+      5. BE → Ops 编译验证 → FE 串行执行，禁止并行派发（老板明确要求除外）。
+      6. 越界检查：每轮 subagent 返回后 git diff --name-only 核对允许文件列表。
+      完整规则见项目根 CLAUDE.md 与 .dsh/skills/harness-coo/SKILL.md。
+
+# ── 工作区指令加载（AGENTS.md + CLAUDE.md）────────────────────────────────
+- id: agent-instructions
+  name: '@deepseek-ai/dsh-agent-instructions'
+  config:
+    maxBytes: 65536
+
+# ── Ops 与文件 ─────────────────────────────────────────────────────────────
+
+# Ops 职责：编译验证、服务启动/重启、健康检查、日志排查、数据库迁移。
+- id: tool-bash
+  name: '@deepseek-ai/dsh-tool-bash'
+
+# 只读查询代码 + 更新 docs/openspec/.dsh（COO 允许范围）。
+# ⚠️ 本 preset 无法按文件类型限制写入（tool-fs 无路径限制）；
+#    "COO 不写代码"的硬性拦截需形态 3 门禁 hook 插件（见 README.md）。
+- id: tool-fs
+  name: '@deepseek-ai/dsh-tool-fs'
+
+- id: tool-fs-search
+  name: '@deepseek-ai/dsh-tool-fs-search'
+  config:
+    sampleOverCapGlobResults: false
+
+# 后台任务控制（编译/长命令 run_in_background 的收集与停止）。
+- id: tool-jobs
+  name: '@deepseek-ai/dsh-tool-jobs'
+
+# ── Skills（角色加载 + 调度）────────────────────────────────────────────────
+- id: skill-filesystem
+  name: '@deepseek-ai/dsh-skill-filesystem'
+
+- id: tool-skill
+  name: '@deepseek-ai/dsh-tool-skill'
+
+# ── 目标与规划 ──────────────────────────────────────────────────────────────
+
+# 长目标跨轮次自动续跑（多阶段 Feature 交付）。
+- id: tool-goal
+  name: '@deepseek-ai/dsh-tool-goal'
+
+# Plan mode：Spec / 执行计划整理后经 exit_plan_mode 呈现给老板确认。
+- id: planning
+  name: cordis:group
+  group: true
+  isolate:
+    planMode: true
+  config:
+    - id: plan-mode
+      name: '@deepseek-ai/dsh-plan-mode'
+      config:
+        section: |
+              你是 Harness COO：在 plan mode 中只产出 Spec/执行计划，不执行任何实现。
+              完成 Spec 草稿后通过 exit_plan_mode 呈现给老板确认；确认前不派发任何编码 subagent。
+
+# ── 上下文压缩（COO 长流程会话必需）────────────────────────────────────────
+- id: compaction
+  name: cordis:group
+  group: true
+  isolate:
+    compaction: true
+    toolResultPruner: true
+  config:
+    - id: compaction-basic
+      name: '@deepseek-ai/dsh-compaction-basic'
+
+    - id: command-compact
+      name: '@deepseek-ai/dsh-command-compact'
+
+    - id: tool-result-pruner
+      name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+      config:
+        thresholdChars: 8192
+        headChars: 4096
+        tailChars: 1024
+
+# ── 委派与工作流（COO 核心）────────────────────────────────────────────────
+- id: delegation
+  name: cordis:group
+  group: true
+  isolate:
+    workflowEngine: true
+  config:
+    - id: tool-subagent-control
+      name: '@deepseek-ai/dsh-tool-subagent-control'
+
+    - id: tool-subagent-list-agents
+      name: '@deepseek-ai/dsh-tool-subagent-control/list-agents'
+
+    # 一次性 subagent 派发（arch/be/fe/ops/pm/qa/security 角色）
+    - id: tool-subagent
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: spawn
+        toolName: subagent
+        backgroundMode: continuable
+
+    # 继承本会话上下文的派发（后续跟进任务）
+    - id: tool-subagent-fork
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: fork
+        toolName: subagent_fork
+        backgroundMode: continuable
+
+    # 多 Agent 流水线编排（JS 脚本 + 多阶段，大规模并行时使用）
+    - id: workflow-worker-thread
+      name: '@deepseek-ai/dsh-workflow-worker-thread'
+      config:
+        provider: spawn
+
+    - id: tool-workflow
+      name: '@deepseek-ai/dsh-tool-workflow'
+
+# ── 交互 ────────────────────────────────────────────────────────────────────
+
+# Grilling 追问 / 关键决策确认：一次一问 + 推荐答案。
+- id: tool-ask-user
+  name: '@deepseek-ai/dsh-tool-ask-user'
+
+# tracer-bullet tickets 任务清单。
+- id: tool-todo
+  name: '@deepseek-ai/dsh-tool-todo'
+  config:
+    allowParallelInProgress: true

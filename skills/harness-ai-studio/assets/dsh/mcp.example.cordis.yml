@@ -1,0 +1,22 @@
+# DSH 平台 MCP overlay（PLATFORM=dsh）— codegraph + playwright
+# 用法见同目录 mcp.example.md。临时启用：
+#   dsh web --patch "$PWD/.dsh/mcp.example.cordis.yml"
+# 持久启用：将下面两个 insert 条目合并到 ~/.dsh/profiles/<profile>/cordis.patch.yml
+#           （或 ~/.dsh/cordis.patch.yml，对所有 profile 生效）
+- insert:
+    - id: mcp-codegraph
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: codegraph
+        transport: stdio
+        command: codegraph
+        args: [serve, --mcp]
+        cwd: !!js process.cwd()
+    - id: mcp-playwright
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: playwright
+        transport: stdio
+        command: npx
+        args: ['-y', '@playwright/mcp@latest']
+        cwd: !!js process.cwd()
