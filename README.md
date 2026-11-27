@@ -1,117 +1,139 @@
-# dev-kit — 开发技能包（多技能仓库）
+# dev-kit — Codex 技能清单
 
-一个仓库打包一组互不重复的开发技能，供 Claude Code / Codex / Trae / DSH 等 Agent 一键内置。
+保留四个当前使用的技能，分别处理需求澄清、最小完整改动、工程初始化和制品逆向。技能及其配套文件已放入仓库，无需再下载一套上游技能合集。
 
+## 技能清单
+
+| 技能 | 什么时候用 | 不应触发的场景 |
+| --- | --- | --- |
+| [grilling](skills/grilling/SKILL.md) | 需求模糊、关键业务决策未定，需要访谈并明确范围和验收 | 明确的小修复，不必完整访谈 |
+| [yagni](skills/yagni/SKILL.md) | 代码设计、实现、修复、重构或审查，控制不必要的功能与复杂度 | 不能用“少改代码”省掉正确性、安全、兼容和必要验证 |
+| [harness-ai-studio](skills/harness-ai-studio/SKILL.md) | 明确初始化或升级 Harness AI Studio 工程框架 | 已初始化项目的普通业务功能开发 |
+| [reverse-engineer-anything](skills/reverse-engineer-anything/SKILL.md) | 分析已发布的二进制、安装包、Electron/JavaScript 制品或运行证据 | 普通源代码阅读与架构分析 |
+
+本仓库只分发这四个技能。Codex 系统或插件自带的文档、图片等能力按所在环境使用，不复制进来。
+
+## 先判断场景，再选择技能
+
+模型按以下顺序处理任务：
+
+1. 判断当前阶段是澄清、设计、实施、审查、返工或交付校验，并识别范围、歧义和风险。
+2. 从当前实际可用的技能清单中，按描述和触发条件选择；只读取匹配的 SKILL.md。
+3. 简短说明场景、使用的技能和原因，无需让用户逐个指定或先批准技能选择。
+4. 按任务范围和已有授权执行；阶段变化时复核选择，未变化时不重复加载。
+5. 无匹配技能时按现有能力完成，不自动安装新技能，不把所有任务都跑成完整技能链。
+
+例如：需求模糊时用 grilling 形成任务卡，进入代码实施后用 yagni；普通功能不会因此调用 Harness 初始化或逆向工具。
+
+技能流程不新增提交、推送、发布或环境操作授权。选择技能也不意味着模型可以自动切换到另一个模型。
+
+## 模型协作流程
+
+| 任务 | 建议流程 |
+| --- | --- |
+| 明确的小改动 | 简短验收条件 → 实现与相关验证 → 按需审查 |
+| 普通业务功能 | 澄清并确认任务卡 → 实现与验证 → 审查 → 定点修复 |
+| 鉴权、数据变更、公共接口、跨服务逻辑 | 代码调查 → 澄清与方案 → 分步实现 → 相关验证 → 独立审查 |
+| 项目或迭代交付 | 实际制品范围 → 数据库、配置与运行依赖 → 环境验证 → 限定阶段的交付结论 |
+
+强模型用于需求判断、复杂方案和高风险审查，执行模型负责范围明确的实现与验证。比较任务完成后的总用量和返工成本，不只比较单次调用价格。
+
+各阶段使用同一张任务卡：
+
+```text
+目标：当前行为需要变成什么行为？
+范围：涉及的仓库、页面、接口或模块。
+不做：本次明确排除的能力。
+验收：可观察的输入、操作和预期结果。
+实现依据：已查证的现有能力和项目约束。
+待确认：影响实施的问题；没有则写“无”。
+验证：需要执行的相关检查和环境要求。
 ```
-dev-kit/
-├─ skills/                          # 每个技能一个目录，目录名 = 技能名
-│  ├─ docx/                         # Office 四件套（来自 anthropics/skills，需先 fetch-upstream）
-│  ├─ xlsx/
-│  ├─ pptx/
-│  ├─ pdf/
-│  ├─ frontend-design/              # 前端视觉品质（anthropics/skills）
-│  ├─ webapp-testing/               # Playwright 浏览器实测（anthropics/skills）
-│  ├─ mcp-builder/                  # 写 MCP server（anthropics/skills）
-│  ├─ tdd/                          # 红-绿-重构纪律（mattpocock/skills）
-│  ├─ improve-codebase-architecture/# 存量代码架构体检与渐进重构（mattpocock/skills）
-│  ├─ find-skills/                  # 按关键字发现并安装技能（vercel-labs/skills）
-│  ├─ spring-boot-conventions/      # 自研：通用 Java / Spring Boot 后端约定
-│  └─ harness-ai-studio/            # 整包内置：Harness + SDD 框架（v3.7.1，第三方）
-├─ tools/
-│  ├─ upstream.json                 # 外部技能清单（仓库 → 技能名）
-│  ├─ fetch-upstream.ps1            # 首次/更新：把上游技能拉进 skills/
-│  ├─ setup.ps1                     # 把 skills/ 拷进各 Agent 的技能目录
-│  └─ validate.ps1                  # 校验每个技能目录的 frontmatter
-└─ README.md
+
+每项新增行为应能对应验收条件，或说明为何是实现验收所必需。审查以事实、触发条件和实际影响为依据，风格偏好和未来扩展建议不作为返工条件。
+
+## 任务过程中维护文档
+
+按 [任务文档维护与 Agent 交接规范](skills/yagni/references/task-handoff.md)维护交接材料。开始先读已有记录，需求确认、实现、验证、审查、返工和 Agent 切换时更新当前事实。
+
+记录覆盖任务卡、最小方案、实现及代码版本、实际验证、审查问题、交付状态和下一步。小任务用一份任务记录，复杂任务复用已有文档并维护索引；不按 Agent 复制整套文档，也不保存完整聊天和重复日志。
+
+规划和审查阶段可维护任务文档，业务代码保持只读；用户明确全程只读时在回复中提供交接摘要。维护文档不新增提交或发布授权。
+
+## 可复制的统一入口
+
+```text
+先判断当前任务的场景、阶段、范围和风险，自行选择适用的已有 skill。
+按当前可用清单的描述和触发条件匹配，读取适用的 SKILL.md 后再执行。
+纳入我指定的和环境要求的必需技能；其他技能按需要最少选择。
+简短说明选择，不重复加载，不自行安装新技能。
+
+本任务只处理当前需求：
+- 规划和审查的业务代码只读，允许维护任务文档；明确全程只读时仅输出交接摘要。实施按已确认范围和已有授权。
+- 使用 grilling 时，每轮最多 3 个关键问题，代码事实自行查证；
+  目标、范围、不做项和验收明确且无阻塞问题后停止追问。
+  用户确认任务卡或已有明确实施授权后再实施。本任务默认不使用子代理。
+- 明确的小任务不强制访谈或长计划。
+- 不增加未来扩展、顺手优化和无关重构，保留必要的正确性、安全和兼容处理。
+- 新增代码注释只说明实际实现的功能或行为，不写计划、返工记录、模型说明或无关解释；不顺手修改无关的原有注释。
+- 过程维护任务记录或已有文档索引，覆盖任务卡、方案、实现状态、验证、审查与下一步；阶段结束和 Agent 交接前更新，不复制重复文档。
+- 完成相关验证后报告实际结果；未运行或缺证据时不能写成通过。
+- 业务范围或操作授权需要扩大时，先说明证据和最小调整方案。
+
+任务：
+<原始需求 / 已确认任务卡 / 审查对象>
 ```
 
-## 一、首次准备
+把这段提示与任务一起交给模型。仅安装技能不等于每个聊天都会执行这套组合流程；需要长期默认使用时，将简短选择规则合并到目标仓库适用的 AGENTS.md，并确认当前工具会加载它。
 
-仓库里**已内置**：`spring-boot-conventions`、`harness-ai-studio`（107 文件整包）。
+## 安装到 Codex
 
-其余 10 个来自上游仓库，需要联网执行一次：
+克隆仓库后，先预览，再按需执行安装：
 
 ```powershell
-# 若本机走 Clash 之类代理
-cd D:\DSH\WorkDir\dev-kit
-powershell -ExecutionPolicy Bypass -File .\tools\fetch-upstream.ps1 -UseProxy
+git clone https://github.com/SAKURASETSUME/dev-kit.git
+cd dev-kit
 
-# 或者直连
-powershell -ExecutionPolicy Bypass -File .\tools\fetch-upstream.ps1
-```
-
-脚本会 `git clone --depth 1` 三个仓库（anthropics/skills、mattpocock/skills、vercel-labs/skills），把清单里的技能目录整个拷进 `skills/`（Office 四件套带脚本，别只拷 SKILL.md）。
-
-## 二、三种安装方式
-
-**1）一条命令（推荐，装到任何支持 skills 的 Agent）**
-
-```powershell
-npx skills add <你的owner>/dev-kit
-```
-
-推上 GitHub/GitLab 后，任何人执行这条命令即可勾选安装；也可以直接把本目录当仓库用（`npx skills add` 支持本地路径的是新版本，老版本请用下面两种）。
-
-**2）离线批量拷（不依赖网络）**
-
-```powershell
-# 拷到当前用户的各 Agent 技能目录
-powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1
-
-# 只拷某几个 Agent，或同时拷进某个项目仓库
-powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1 -Agents claude,codex -ProjectRoot E:\Asia\开发\项目\代码\m-tj-csss-biz-project
-
-# 先看会拷到哪，不落盘
 powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1 -DryRun
+powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1
 ```
 
-**3）手动**
+脚本默认只复制到当前用户的 Codex 技能目录：%USERPROFILE%\.agents\skills\<name>。
 
-把 `skills/<name>` 整个目录拷到目标 Agent 的技能目录即可（见下表）。
+也可同时复制到指定项目的 .agents/skills：
 
-## 三、各 Agent 的技能目录
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1 -ProjectRoot E:\path\to\repo -DryRun
+```
 
-| Agent | 用户级 | 项目级 |
-|---|---|---|
-| Claude Code | `%USERPROFILE%\.claude\skills\<name>\` | `<repo>\.claude\skills\` |
-| Codex | `%USERPROFILE%\.agents\skills\<name>\` | `<repo>\.agents\skills\` |
-| Trae | `%USERPROFILE%\.trae\skills\`（3.x 不一定认，见下） | `<repo>\.trae\skills\` |
-| DSH | `%USERPROFILE%\.dsh\skills\` | `<repo>\.dsh\skills\` |
+确认预览后移除 -DryRun 才会写入。安装会复制并覆盖同名文件，先保存自己的修改；复制整个技能目录，保留 references、assets 和 agents 等配套内容。同名技能在多个目录存在时，避免重复使用，并确认实际生效版本。
 
-Trae 3.4.3 若没有 skills 目录概念：把 `SKILL.md` 正文当项目规则（Rules）贴进去，效果等价，只是不会自动按描述触发。
+reverse-engineer-anything 的技能文件只提供指令；REA 工具、MCP 服务和分析引擎需要按技能中的连接说明单独核对。安装本仓库不会自动安装这些外部能力。
 
-## 四、校验与维护
+## 校验与维护
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\tools\validate.ps1
 ```
 
-检查每个技能目录是否有 `SKILL.md`、frontmatter 是否含 `name`/`description`、`name` 是否与目录名一致。
+- 校验入口、frontmatter 和技能名称；运行前后检查实际差异。
+- 更新时只更新需要的技能，核对来源及配套文件；不要恢复全量上游下载清单。
+- grilling 来源：[mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling)。
+- reverse-engineer-anything 对应 [REA 项目](https://github.com/morluto/rea)，外部工具的版本和能力以实际环境为准。
+- 保留 Harness 的完整发布包，不为了只展示 Codex 而删除它内部的平台模板。
+- PowerShell 工具脚本保持 ASCII 输出，兼容 Windows PowerShell 5.1 的现有使用方式。
 
-- **更新上游技能**：重跑 `fetch-upstream.ps1`（会覆盖同名目录）。
-- **新增自研技能**：在 `skills/` 下建目录 + `SKILL.md`（frontmatter 的 `name` 必须等于目录名），重新 validate 即可。
-- **不要**把多个技能塞进一个 `SKILL.md`：一个入口只产生一条 description，工具越多触发越不准。
+## 仓库结构
 
-## 五、技能清单与不重复说明
-
-| 技能 | 解决什么 | 与其他技能的关系 |
-|---|---|---|
-| docx / xlsx / pptx / pdf | Office 文档读写、公式、渲染校验 | 各自独立，脚本不能混 |
-| frontend-design | UI 布局/配色/字体/交互细节 | 只谈视觉，不重复 harness 的流程 |
-| webapp-testing | Playwright 起浏览器实测 | 与 agent-browser 二选一 |
-| mcp-builder | 写 MCP server 接内部系统 | — |
-| tdd | 先写失败测试的执行纪律 | harness 是门禁，不含写法 |
-| improve-codebase-architecture | 存量代码渐进重构 | 补 harness 缺的“改造手法” |
-| find-skills | 按需发现新技能 | 元技能，不与其他重复 |
-| spring-boot-conventions | 通用 Java / Spring Boot 后端编码、依赖治理、交付约定 | 自研，不含任何具体项目路径 |
-| harness-ai-studio | 给仓库搭 Harness+SDD 框架（L1/L2/L3、角色、门禁） | 流程层，不做业务 |
-
-**明确不放**（与 harness-ai-studio 重叠）：`grill-me`/`grilling`（需求澄清）、`handoff`（角色交接）、`prototype`（已有 prototypes 目录）、`triage`（偏开源 issue 分诊）。
-
-## 六、注意
-
-0. 三个 `.ps1` **故意只用英文输出**：Windows PowerShell 5.1 会把无 BOM 的 UTF-8 脚本按 ANSI 解析，脚本里的中文字符串会直接导致解析报错。要改脚本请保持 ASCII，或在文件开头加 UTF-8 BOM。
-1. `harness-ai-studio/` 是第三方整包（源：`E:\Asia\开发\skill\Harness-AI-Studio-v3.7.1`），升级时整目录替换，别手改里面文件。
-2. `spring-boot-conventions/` 是通用技能，靠「先探测项目事实再套用」避免绑死某一个工程；如果某个项目有强约定，另建项目级技能（放 `<repo>\.claude\skills\` 之类），不要改这一个。
-3. Office 四件套依赖各自目录里的 `scripts/`、`assets/`，单拷 `SKILL.md` 会失效。
-4. 技能越多系统提示越大、更容易抢触发；建议按项目裁剪，不用了就删目录。
+```text
+dev-kit/
+├─ skills/
+│  ├─ grilling/
+│  ├─ yagni/
+│  ├─ harness-ai-studio/
+│  └─ reverse-engineer-anything/
+├─ tools/
+│  ├─ setup.ps1
+│  └─ validate.ps1
+└─ README.md
+```

@@ -1,11 +1,11 @@
-# Copy every skill in skills/ into the skill directories of the selected agents (offline, no network).
+# Copy the bundled skills into Codex by default (offline, no network).
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1
 #   powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1 -Agents claude,codex
 #   powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1 -ProjectRoot E:\path\to\repo
 #   powershell -ExecutionPolicy Bypass -File .\tools\setup.ps1 -DryRun
 param(
-  [string[]]$Agents = @("claude", "codex", "trae", "dsh"),
+  [string[]]$Agents = @("codex"),
   [string]$ProjectRoot = "",
   [switch]$DryRun
 )
@@ -16,7 +16,7 @@ $skills = Get-ChildItem $skillsDir -Directory -ErrorAction SilentlyContinue |
   Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }
 
 if (-not $skills) {
-  Write-Host "No skill folders with SKILL.md under skills/. Run fetch-upstream.ps1 first." -ForegroundColor Yellow
+  Write-Host "No skill folders with SKILL.md under skills/. Check the repository contents." -ForegroundColor Yellow
   exit 1
 }
 
