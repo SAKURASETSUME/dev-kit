@@ -12,10 +12,15 @@
 
 ## Operating model
 
-The primary Codex agent coordinates delivery. Delegate bounded work to the
-project agents in `.codex/agents/` when their role applies. Read-heavy discovery,
-reviews, and independent checks may run in parallel. Serialize write-heavy work
-that touches shared files or depends on an unfinished API contract.
+Follow the active global AGENTS.md for session creation, model selection,
+reasoning effort, and independent review. Project roles describe responsibilities.
+Only delegate within the user's authorization. Keep manual and existing sessions
+unchanged. Reuse the original team for fixes and re-review.
+
+Use one session for simple low-risk edits. Use visible planning, execution, and
+independent review sessions for each standard feature or complex module and
+for all medium- or high-risk changes. Hand off confirmed scope, evidence, and
+limits before an authorized module change. Preserve all project security gates.
 
 Available project roles:
 
@@ -27,12 +32,13 @@ Available project roles:
 - `harness_qa`: independent acceptance and regression review
 - `harness_security`: independent security gates when governance is enabled
 
-If subagents are unavailable, preserve the same role separation serially and
-state that the verification is not independent.
+The planner coordinates and tracks the sessions and provides their links.
+If the required model, effort, or visible independent session is unavailable,
+report the limitation and hand off. Do not substitute hidden agents or self-review.
 
 ## Change classification
 
-Classify before editing:
+Classify the required project artifacts separately from review risk. Apply both sets of checks, including for small fixes:
 
 - L1: localized bug fix, documentation, or isolated configuration correction.
   Record a one-sentence scope and acceptance check.
@@ -53,10 +59,11 @@ an explicit, complete, and confirmed spec, do not ask them to reconfirm it.
 3. For L3, have `harness_architect` create the contract and vertically sliced
    tasks. Each slice must identify dependencies, outputs, tests, and blockers.
 4. If governance is enabled, run the required pre-execution security gate.
-5. Delegate implementation. Default dependency order is backend → Ops verification
-   → frontend → Ops interaction check. Parallelize only demonstrably independent
-   slices, and avoid concurrent edits to the same files.
-6. Have `harness_qa` independently verify every acceptance criterion.
+5. Once authorized, implement in the execution session. Default dependency order
+   is backend → Ops verification → frontend → Ops interaction check. Avoid
+   concurrent writes to shared files.
+6. Check each acceptance criterion. For required independent review, the
+   separate reviewer carries out the `harness_qa` role.
 7. If governance is enabled, have `harness_security` run the required exit gate.
 8. Summarize changed files, verification evidence, unresolved risks, and decisions.
 
@@ -82,8 +89,8 @@ Before declaring completion, verify in proportion to risk:
 - L3: all L2 checks plus integration tests, migration/rollback evidence,
   authorization and security review, and release-impact assessment.
 
-A failed blocking gate returns work to the responsible role. Do not bypass the
-gate; fix the source issue and rerun the independent check.
+Return a failed blocking gate to the original execution session for authorized
+rework. Recheck the affected paths and repeat any required independent checks.
 
 When a build, test, or fix attempt fails twice, stop repeating it. Collect the
 smallest reproducible evidence, form a new hypothesis, and then continue.

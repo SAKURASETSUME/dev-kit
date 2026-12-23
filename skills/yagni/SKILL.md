@@ -1,6 +1,6 @@
 ---
 name: yagni
-description: "Apply YAGNI and change-safety discipline to coding work: make the smallest complete change, reuse existing capabilities, avoid speculative abstractions, dependencies, configuration, and unrelated refactors, while preserving correctness, security, tests, compatibility, and maintainability. Use for any task that writes, fixes, refactors, reviews, or designs code; chooses dependencies or architecture; asks for minimal changes or less over-engineering; audits unnecessary complexity; or installs persistent YAGNI rules in AGENTS.md."
+description: "Use YAGNI for architecture or dependency decisions, focused complexity reviews, explicit requests to simplify an implementation or avoid over-engineering, and requests to install persistent YAGNI rules. For routine fixes, features, and general reviews, follow project conventions without loading this skill unless a concrete design trade-off arises."
 ---
 
 # Algotic YAGNI
@@ -45,13 +45,11 @@ Implement the current requirement completely with the least unnecessary complexi
 
 ## Maintain task records when using the model workflow
 
-When the task uses a workflow with planning, implementation, review, or Agent handoffs,
-read [task records and handoff](references/task-handoff.md). Reuse existing task
-documents or one concise record covering the task card, plan, implementation state,
-verification, review findings, and next actions. Update it at meaningful stage
-boundaries and before handoff. Keep planning and review code-read-only while
-maintaining these records; an explicit instruction forbidding file writes takes
-precedence. Do not create a separate document per Agent or duplicate valid evidence.
+Use the project's handoff rules. If a handoff needs a template, see
+[task records and handoff](references/task-handoff.md). Keep one existing record
+current and reuse valid evidence. For read-only tasks or projects without a
+record system, summarize the handoff in the response. Keep business code
+read-only during planning and review.
 
 ## Evaluate dependencies and infrastructure
 
